@@ -2,6 +2,9 @@
 
 日本語 2k コンテキストモデル（**750M** / 蒸留版 **250M**）を FastAPI + `llama-cpp-python` で配信する公開用 Web チャットアプリです。
 
+- **アプリ**: https://chat.suba.pro
+- **モデル**: https://huggingface.co/rsu/Dense_750M_ja_instruct
+
 ## 主な特徴
 - **6 モデル切替（ヘッダー左のすりガラス調セレクタ）**
   - **750M（詳しく / 強力）**: `High` (FP16) / `Medium` (INT8, 既定) / `Low` (INT4)
