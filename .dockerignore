@@ -1,0 +1,17 @@
+__pycache__/
+*.pyc
+.DS_Store
+.git/
+.gitignore
+.venv/
+README.md
+scripts/
+eval_results/
+eval_results_v3/
+models/*.gguf
+!models/Dense_750M_ja_2k_instruct_v3-f16.gguf
+!models/Dense_750M_ja_2k_instruct_v3-q8_0.gguf
+!models/Dense_750M_ja_2k_instruct_v3-q4_k_m.gguf
+!models/Dense_250M_ja_2k_instruct-f16.gguf
+!models/Dense_250M_ja_2k_instruct-q8_0.gguf
+!models/Dense_250M_ja_2k_instruct-q4_k_m.gguf

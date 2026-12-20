@@ -1,0 +1,1474 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chat - subapro</title>
+  <style>
+    :root {
+      --bg: #f2f2f3;
+      --fg: #111117;
+      --main-color: #8a0bd4;
+      --header-bg: rgba(255, 255, 255, 0.25);
+      --window-bg: rgba(255, 255, 255, 0.6);
+      --border: rgba(0, 0, 0, 0.1);
+      --link-hover: #666666;
+      --grad-1: #e7d7f7;
+      --grad-2: #d1e5f7;
+
+      --panel: var(--window-bg);
+      --panel-2: rgba(255, 255, 255, 0.78);
+      --text: var(--fg);
+      --muted: var(--link-hover);
+      --accent: var(--main-color);
+      --accent-2: var(--main-color);
+      --user-bg: rgba(138, 11, 212, 0.11);
+      --user-border: rgba(138, 11, 212, 0.24);
+      --badge-bg: rgba(255, 255, 255, 0.55);
+      --tag-bg: rgba(138, 11, 212, 0.12);
+      --tag-fg: var(--main-color);
+      --err-bg: rgba(254, 242, 242, 0.9);
+      --err-border: #fecaca;
+      --err-fg: #b91c1c;
+      --pill-bg: var(--window-bg);
+      --modal-bg: rgba(255, 255, 255, 0.94);
+      --pill-shadow: 0 10px 30px rgba(15, 23, 42, 0.10);
+      --danger: #dc2626;
+    }
+    html.dark {
+      --bg: #111117;
+      --fg: #f2f2f3;
+      --main-color: #b151ff;
+      --header-bg: rgba(20, 20, 25, 0.4);
+      --window-bg: rgba(20, 20, 25, 0.6);
+      --border: rgba(255, 255, 255, 0.1);
+      --link-hover: #a3a3a3;
+      --grad-1: #372f48;
+      --grad-2: #322336;
+
+      --panel: var(--window-bg);
+      --panel-2: rgba(255, 255, 255, 0.08);
+      --text: var(--fg);
+      --muted: var(--link-hover);
+      --accent: var(--main-color);
+      --accent-2: var(--main-color);
+      --user-bg: rgba(177, 81, 255, 0.16);
+      --user-border: rgba(177, 81, 255, 0.32);
+      --badge-bg: rgba(255, 255, 255, 0.06);
+      --tag-bg: rgba(177, 81, 255, 0.18);
+      --tag-fg: #d8a7ff;
+      --err-bg: rgba(63, 21, 21, 0.85);
+      --err-border: #7f1d1d;
+      --err-fg: #fca5a5;
+      --pill-bg: var(--window-bg);
+      --modal-bg: rgba(24, 24, 30, 0.94);
+      --pill-shadow: 0 10px 30px rgba(0, 0, 0, 0.42);
+      --danger: #ef4444;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%;
+      overflow-x: hidden;
+    }
+    body {
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(circle at 12% 14%, var(--grad-1) 0%, transparent 46%),
+        radial-gradient(circle at 88% 84%, var(--grad-2) 0%, transparent 46%);
+      background-attachment: fixed;
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif;
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      transition: background-color 0.18s, color 0.18s;
+    }
+    @media (min-width: 641px) {
+      :root {
+        --grad-1: #dec2f7;
+        --grad-2: #bcdaf7;
+      }
+      html.dark {
+        --grad-1: #3d3154;
+        --grad-2: #3c2642;
+      }
+      body {
+        background-image:
+          radial-gradient(circle at 12% 14%, var(--grad-1) 0%, transparent 54%),
+          radial-gradient(circle at 88% 84%, var(--grad-2) 0%, transparent 54%);
+      }
+    }
+    header {
+      padding: 10px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      position: relative;
+      z-index: 20;
+    }
+    header::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: var(--header-bg);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      z-index: -1;
+      pointer-events: none;
+    }
+    .header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex: 1 1 auto;
+      min-width: 0;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 700;
+      font-size: 1rem;
+      white-space: nowrap;
+      min-width: 0;
+    }
+    .brand span.sub {
+      font-size: 0.72rem;
+      color: var(--muted);
+      font-weight: 500;
+      background: var(--badge-bg);
+      padding: 2px 8px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+    }
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .icon-btn {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text);
+      width: 32px;
+      height: 32px;
+      border-radius: 999px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .icon-btn:hover { background: var(--panel-2); }
+    .settings-wrap { position: relative; }
+    .settings-menu {
+      position: absolute;
+      top: calc(100% + 8px);
+      right: 0;
+      min-width: 245px;
+      max-width: min(300px, calc(100vw - 24px));
+      background: var(--panel);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 6px;
+      box-shadow: var(--pill-shadow);
+      display: none;
+      flex-direction: column;
+      z-index: 50;
+    }
+    .settings-menu.open { display: flex; }
+    .menu-item {
+      width: 100%;
+      background: transparent;
+      border: none;
+      color: var(--text);
+      padding: 8px 10px;
+      border-radius: 16px;
+      font-size: 0.84rem;
+      font-family: inherit;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .menu-item:hover { background: var(--panel-2); }
+    .menu-meta {
+      font-size: 0.75rem;
+      color: var(--muted);
+      padding: 6px 10px 4px;
+      border-top: 1px solid var(--border);
+      margin-top: 2px;
+    }
+    @media (max-width: 640px) {
+      header { padding: 8px 10px; }
+      .header-top { gap: 6px; }
+      .brand { font-size: 0.9rem; }
+      .brand span.sub { display: none; }
+      .header-actions { gap: 6px; }
+      .quota { font-size: 0.72rem; padding: 3px 8px; white-space: nowrap; }
+      .icon-btn { width: 32px; height: 32px; }
+    }
+    .quota {
+      background: transparent;
+      border: 1px solid var(--border);
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      max-height: 32px;
+      color: var(--text);
+    }
+    .model-wrap { position: relative; }
+    .model-btn {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-family: inherit;
+      font-weight: 600;
+      height: 32px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+    }
+    .model-btn:hover { background: var(--panel-2); }
+    .model-menu {
+      left: 0;
+      right: auto;
+      min-width: 180px;
+    }
+    .model-check {
+      color: var(--main-color);
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
+    .model-soon {
+      font-size: 0.9rem;
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 1px 6px;
+      border-radius: 999px;
+    }
+    .model-group-head {
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+      padding: 6px 10px 2px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .model-group-note {
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: var(--muted);
+    }
+    .model-group-sep {
+      height: 1px;
+      background: var(--border);
+      margin: 4px 6px;
+    }
+    .menu-item.is-disabled {
+      opacity: 0.48;
+      cursor: not-allowed;
+    }
+    .menu-item.is-disabled:hover { background: transparent; }
+    @media (max-width: 640px) {
+      .model-btn { font-size: 0.74rem; padding: 3px 9px; }
+    }
+    .btn-ghost {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 5px 10px;
+      border-radius: 7px;
+      cursor: pointer;
+      font-size: 0.8rem;
+    }
+    .btn-ghost:hover { background: var(--panel-2); }
+
+    main {
+      flex: 1;
+      overflow-y: auto;
+      padding: 20px max(16px, calc((100% - 828px) / 2)) 120px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      width: 100%;
+    }
+    .empty-state {
+      margin: auto;
+      text-align: center;
+      max-width: 600px;
+      width: 100%;
+      padding: 16px 8px;
+    }
+    .empty-state h3 { color: var(--text); font-size: 1.25rem; line-height: 1.5; }
+    .empty-notes {
+      margin-top: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      color: var(--muted);
+      font-size: 0.8rem;
+      line-height: 1.5;
+    }
+    .starter-list {
+      margin: 64px auto 0;
+      width: max-content;
+      max-width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 4px;
+      pointer-events: auto;
+    }
+    body:not(.is-empty) .starter-list { display: none; }
+    .starter-item {
+      width: 100%;
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      opacity: 0.67;
+      padding: 5px 8px;
+      font-size: 0.9rem;
+      font-family: inherit;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      transition: color 0.14s, opacity 0.14s;
+    }
+    .starter-item:hover { color: var(--fg); opacity: 1; }
+    .starter-item span.arr { flex-shrink: 0; }
+    @media (max-width: 640px) {
+      body.is-empty main { padding-bottom: 310px; }
+      footer { display: flex; flex-direction: column; }
+      .starter-list { order: -1; margin: 0 auto; padding-bottom: 72px; gap: 2px; }
+      .starter-item { font-size: 0.82rem; padding: 4px 8px; }
+    }
+    @media (min-width: 641px) {
+      body.is-empty { overflow-y: auto; }
+      body.is-empty main {
+        flex: 0 1 auto;
+        margin-top: auto;
+        padding-top: 24px;
+        padding-bottom: 14px;
+        overflow-y: visible;
+      }
+      body.is-empty footer {
+        position: static;
+        flex: 0 0 auto;
+        background: transparent;
+        padding: 0 16px 44px;
+        margin-bottom: auto;
+        pointer-events: auto;
+      }
+      body.is-empty .footer-note {
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: max(10px, env(safe-area-inset-bottom));
+        margin-top: 0;
+        pointer-events: none;
+      }
+    }
+
+    .msg {
+      display: flex;
+      flex-direction: column;
+      max-width: 85%;
+      min-width: 0;
+      gap: 4px;
+    }
+    .msg.user { align-self: flex-end; }
+    .msg.assistant { align-self: flex-start; max-width: 92%; }
+    .bubble {
+      padding: 12px 15px;
+      border-radius: 26px;
+      line-height: 1.68;
+      word-break: break-word;
+      font-size: 0.95rem;
+    }
+    .msg.user .bubble {
+      background: var(--user-bg);
+      border-top-right-radius: 4px;
+      white-space: pre-wrap;
+    }
+    .msg.assistant .bubble {
+      background: var(--panel);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid var(--border);
+      border-top-left-radius: 4px;
+    }
+    .msg.assistant .bubble > :first-child { margin-top: 0; }
+    .msg.assistant .bubble > :last-child { margin-bottom: 0; }
+    .msg.assistant .bubble p,
+    .msg.assistant .bubble ul,
+    .msg.assistant .bubble ol,
+    .msg.assistant .bubble pre,
+    .msg.assistant .bubble h2,
+    .msg.assistant .bubble h3,
+    .msg.assistant .bubble h4 { margin: 0.55em 0; }
+    .msg.assistant .bubble h2 { font-size: 1.08rem; }
+    .msg.assistant .bubble h3 { font-size: 1.01rem; }
+    .msg.assistant .bubble h4 { font-size: 0.96rem; }
+    .msg.assistant .bubble ul,
+    .msg.assistant .bubble ol { padding-left: 1.45em; }
+    .msg.assistant .bubble li + li { margin-top: 0.25em; }
+    .msg.assistant .bubble code {
+      background: var(--panel-2);
+      padding: 1px 5px;
+      border-radius: 5px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.87em;
+    }
+    .msg.assistant .bubble pre {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 10px 12px;
+      overflow-x: auto;
+    }
+    .msg.assistant .bubble pre code {
+      background: transparent;
+      padding: 0;
+      font-size: 0.84rem;
+      line-height: 1.5;
+    }
+    .meta {
+      font-size: 0.74rem;
+      color: var(--muted);
+      padding: 0 4px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    .msg.user .meta { justify-content: flex-end; }
+    .meta .tag {
+      background: var(--tag-bg);
+      color: var(--tag-fg);
+      padding: 1px 6px;
+      border-radius: 4px;
+      margin-right: 6px;
+    }
+    .act-btn {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 0.72rem;
+      cursor: pointer;
+    }
+    .act-btn:hover { color: var(--text); background: var(--panel-2); border-color: var(--accent-2); }
+    .edit-box {
+      background: var(--user-bg);
+      border: 1px solid var(--accent-2);
+      border-radius: 14px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      min-width: min(420px, 78vw);
+    }
+    .edit-box textarea {
+      width: 100%;
+      min-height: 60px;
+      max-height: 180px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 10px;
+    }
+    .edit-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 6px;
+    }
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 6px 14px;
+      font-weight: 600;
+      font-size: 0.82rem;
+      cursor: pointer;
+    }
+    .error-msg {
+      color: var(--err-fg);
+      background: var(--err-bg);
+      border: 1px solid var(--err-border);
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      align-self: center;
+    }
+
+    footer {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      padding: 10px 16px max(10px, env(safe-area-inset-bottom));
+      background: transparent;
+      pointer-events: none;
+      z-index: 15;
+    }
+    .footer-note {
+      text-align: center;
+      font-size: 0.69rem;
+      color: var(--muted);
+      margin-top: 6px;
+      opacity: 0.8;
+    }
+    .composer {
+      width: 100%;
+      max-width: 740px;
+      margin: 0 auto;
+      display: flex;
+      gap: 8px;
+      align-items: flex-end;
+      background: var(--pill-bg);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      border-radius: 28.5px;
+      padding: 8px 8px 8px 18px;
+      box-shadow: var(--pill-shadow);
+      pointer-events: auto;
+    }
+    .composer:focus-within { border-color: var(--accent-2); }
+    textarea {
+      flex: 1;
+      min-width: 0;
+      background: transparent;
+      border: none;
+      color: var(--text);
+      padding: 8px 0;
+      font-size: 1rem;
+      font-family: inherit;
+      resize: none;
+      max-height: 140px;
+      line-height: 1.45;
+      outline: none;
+    }
+    .send-btn {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 50%;
+      width: 38px;
+      height: 38px;
+      padding: 0;
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.12s, background 0.15s;
+    }
+    .send-btn:hover { transform: scale(1.04); }
+    .send-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .send-btn.stop { background: var(--danger); }
+
+    .modal-scrim {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.45);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      display: none;
+      z-index: 95;
+    }
+    body:has(.modal-backdrop.open) .modal-scrim { display: block; }
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: transparent;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-card {
+      background: var(--modal-bg);
+      border: 1px solid var(--border);
+      border-radius: 28px;
+      padding: 20px 22px;
+      max-width: 380px;
+      width: 100%;
+      text-align: center;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+    }
+    .modal-card.about-card {
+      max-width: 480px;
+      text-align: left;
+      max-height: 85dvh;
+      overflow-y: auto;
+    }
+    .modal-card h3 { font-size: 1.05rem; margin-bottom: 8px; }
+    .modal-card p { font-size: 0.85rem; color: var(--muted); line-height: 1.6; }
+    .about-list {
+      margin: 10px 0 14px;
+      padding-left: 1.2em;
+      font-size: 0.83rem;
+      color: var(--muted);
+      line-height: 1.65;
+    }
+    .about-list li + li { margin-top: 4px; }
+    .about-list strong { color: var(--text); font-weight: 600; }
+    .about-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 16px;
+      flex-wrap: wrap;
+    }
+    .about-link {
+      color: var(--main-color);
+      font-size: 0.85rem;
+      font-weight: 600;
+      text-decoration: none;
+    }
+    .about-link:hover { text-decoration: underline; }
+    #turnstile-widget {
+      min-height: 70px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      margin: 14px 0 8px;
+    }
+    .modal-err {
+      color: #fca5a5;
+      font-size: 0.8rem;
+      min-height: 1.2em;
+      margin-bottom: 10px;
+    }
+    .thinking-status {
+      color: var(--muted);
+      font-size: 0.88rem;
+      display: inline-block;
+      animation: pulse-fade 1.4s ease-in-out infinite;
+    }
+    @keyframes pulse-fade {
+      0%, 100% { opacity: 0.45; }
+      50% { opacity: 1; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-top">
+      <div class="brand">
+        <div class="model-wrap" id="model-wrap">
+          <button id="model-btn" class="model-btn" onclick="toggleModelMenu(event)" aria-haspopup="menu" aria-expanded="false">
+            <span id="model-label">750M Medium</span>
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
+          </button>
+          <div id="model-menu" class="settings-menu model-menu" role="menu"></div>
+        </div>
+        <button class="icon-btn" onclick="openModelInfoModal()" title="モデルについて" aria-label="モデルについて">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg>
+        </button>
+      </div>
+      <div class="header-actions">
+        <span class="quota" id="quota">残り --%</span>
+        <button class="icon-btn" onclick="clearChat()" title="新しいチャット" aria-label="新しいチャット">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 1 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+        </button>
+        <div class="settings-wrap" id="settings-wrap">
+          <button id="btn-settings" class="icon-btn" onclick="toggleSettings(event)" title="設定" aria-label="設定">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.09a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.09a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          </button>
+          <div id="settings-menu" class="settings-menu" role="menu">
+            <button class="menu-item" onclick="toggleTheme()" role="menuitem">
+              <span>テーマ</span>
+              <span id="theme-label" style="display:inline-flex;align-items:center;gap:6px;color:var(--muted);"></span>
+            </button>
+            <button class="menu-item" onclick="openAboutModal()" role="menuitem">
+              <span>このページについて</span>
+              <span style="color:var(--muted);">›</span>
+            </button>
+            <div class="menu-meta" id="quota-detail">本日の残り: -- / -- tok</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main id="chat"></main>
+
+  <footer>
+    <div class="composer">
+      <textarea id="input" rows="1" placeholder="メッセージを入力（Enterで送信 / Shift+Enterで改行）"></textarea>
+      <button id="send" class="send-btn" onclick="handleSendOrStop()" aria-label="送信"></button>
+    </div>
+    <div id="starter-list" class="starter-list"></div>
+    <p class="footer-note">小規模な実験モデルのため、誤った情報を生成することがあります。</p>
+  </footer>
+
+  <div id="modal-scrim" class="modal-scrim" aria-hidden="true"></div>
+
+  <div id="about-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="about-title" onclick="if (event.target === this) closeAboutModal()">
+    <div class="modal-card about-card">
+      <h3 id="about-title">このページについて</h3>
+      <p>単一 GPU（RTX 4060 Ti 8GB）を用いてゼロから事前学習・SFT・自己生成 RFT を行った、750M パラメータの日本語チャットモデル（FP16 無量子化）の公開チャットデモです。</p>
+      <ul class="about-list">
+        <li><strong>モデル構成</strong>：Llama アーキテクチャ（747M / 24 層 / 日本語特化 28,000 語彙）、事前学習 20B トークン + 日本語 SFT / RFT</li>
+        <li><strong>推論と履歴</strong>：FP16 無量子化 GGUF / 量子化版・250M 蒸留版を切替でき、コンテキスト上限（2,048 トークン）に収まる範囲で直近の会話履歴を保持します</li>
+        <li><strong>主な機能</strong>：ストリーミング応答、電卓・現在日時ツール補助、メッセージの編集・再生成、Markdown / リスト表示、ライト・ダークテーマ切替</li>
+        <li><strong>制限事項</strong>：750M の小規模な実験モデルのため、事実誤認（ハルシネーション）や最新情報への非対応があります。また公開運用のため 1 日あたりの生成トークン上限を設けています</li>
+        <li><strong>プライバシー</strong>：入力された会話内容・履歴はサーバーへ保存・収集・学習利用しません。個人情報や機密情報は入力しないでください</li>
+        <li><strong>免責・禁止事項</strong>：実験モデルのため不正確または不適切な出力を含む場合があり、利用者の責任でご利用ください。違法・有害目的での利用は禁止します</li>
+      </ul>
+      <div class="about-actions">
+        <div style="display:flex;gap:14px;flex-wrap:wrap;align-items:center;">
+          <a class="about-link" href="https://huggingface.co/rsu/Dense_750M_ja_instruct" target="_blank" rel="noopener noreferrer">リリースページ ↗</a>
+          <a class="about-link" href="https://github.com/rsu-Suba" target="_blank" rel="noopener noreferrer">Created by Suba ↗</a>
+        </div>
+        <button class="btn-ghost" onclick="closeAboutModal()">閉じる</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="model-info-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="model-info-title" onclick="if (event.target === this) closeModelInfoModal()">
+    <div class="modal-card about-card">
+      <h3 id="model-info-title">モデルについて</h3>
+      <p>日本語 2k コンテキストの <strong>750M（詳しく）</strong> と蒸留版 <strong>250M（高速）</strong> を選べます。各モデルの <code>High / Medium / Low</code> は精度と速度のバランスです。</p>
+      <ul class="about-list">
+        <li><strong>750M（詳しく）</strong>：知識・文章の質を重視した通常モデル</li>
+        <li><strong>250M（高速）</strong>：750M から蒸留した軽量・高速モデル</li>
+        <li><strong>High</strong>：FP16 無量子化（劣化ゼロ・やや低速）</li>
+        <li><strong>Medium（既定）</strong>：INT8 量子化（精度と速度のバランス型）</li>
+        <li><strong>Low</strong>：INT4 量子化（最速・軽量）</li>
+        <li><strong>クオータ消費倍率</strong>：CPU 負荷に応じて <code>750M Medium = ×1.0</code> を基準に、1 トークンあたり <code>750M High ×3.5</code> / <code>Low ×0.6</code>、<code>250M High ×0.6</code> / <code>Medium ×0.35</code> / <code>Low ×0.25</code> として日次枠から差し引かれます</li>
+      </ul>
+      <div class="about-actions" style="justify-content:flex-end;">
+        <button class="btn-ghost" onclick="closeModelInfoModal()">閉じる</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="turnstile-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="ts-title">
+    <div class="modal-card">
+      <h3 id="ts-title">確認</h3>
+      <p>ボットではない場合、チェックしてください。</p>
+      <div id="turnstile-widget"></div>
+      <div id="turnstile-err" class="modal-err"></div>
+      <button class="btn-ghost" onclick="closeTurnstileModal()">キャンセル</button>
+    </div>
+  </div>
+
+  <script>
+    const SEND_ICON = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5"/><path d="M5 12l7-7 7 7"/></svg>';
+    const STOP_ICON = '<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><rect x="4" y="4" width="16" height="16" rx="3"/></svg>';
+    const SUN_ICON = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41"/></svg>';
+    const MOON_ICON = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
+
+    let turns = [];
+    let abortCtrl = null;
+    let maxTokensDay = 20000;
+    let turnstileEnabled = false;
+    let turnstileSiteKey = "";
+    let turnstileVerified = true;
+    let turnstileToken = null;
+    let turnstileWidgetId = null;
+    let turnstileScriptPromise = null;
+    let pendingMessage = null;
+
+    const chatEl = document.getElementById("chat");
+    const inputEl = document.getElementById("input");
+    const sendBtn = document.getElementById("send");
+    const quotaEl = document.getElementById("quota");
+    const tsModalEl = document.getElementById("turnstile-modal");
+    const tsErrEl = document.getElementById("turnstile-err");
+    const settingsMenuEl = document.getElementById("settings-menu");
+    const settingsWrapEl = document.getElementById("settings-wrap");
+    const themeLabelEl = document.getElementById("theme-label");
+    const quotaDetailEl = document.getElementById("quota-detail");
+    const modelWrapEl = document.getElementById("model-wrap");
+    const modelBtnEl = document.getElementById("model-btn");
+    const modelLabelEl = document.getElementById("model-label");
+    const modelMenuEl = document.getElementById("model-menu");
+    let instructModels = [];
+    let currentModelId = localStorage.getItem("model_id") || "750m-2k-q8";
+    let lastRemainingTokens = null;
+
+    function renderModelMenu() {
+      const active = instructModels.find(m => m.id === currentModelId && !m.disabled) || instructModels.find(m => !m.disabled);
+      if (active) {
+        currentModelId = active.id;
+        modelLabelEl.textContent = active.label;
+      }
+      let html = "";
+      let lastGroup = null;
+      for (const m of instructModels) {
+        const grp = m.group || "";
+        if (grp && grp !== lastGroup) {
+          if (lastGroup !== null) html += '<div class="model-group-sep" role="separator"></div>';
+          const note = m.group_note ? `<span class="model-group-note">${escapeHtml(m.group_note)}</span>` : "";
+          html += `<div class="model-group-head"><span>${escapeHtml(grp)}</span>${note}</div>`;
+          lastGroup = grp;
+        }
+        const dis = Boolean(m.disabled);
+        const sel = !dis && m.id === currentModelId;
+        const right = dis
+          ? `<span class="model-soon">${escapeHtml(m.note || "公開予定")}</span>`
+          : `<span class="model-check">${sel ? "✓" : ""}</span>`;
+        const text = escapeHtml(m.item_label || m.label);
+        html += `<button class="menu-item${dis ? " is-disabled" : ""}" role="menuitemradio" aria-checked="${sel}" ${dis ? "disabled aria-disabled=\"true\"" : `onclick="selectModel('${escapeHtml(m.id)}')"`}>
+          <span>${text}</span>
+          ${right}
+        </button>`;
+      }
+      modelMenuEl.innerHTML = html;
+    }
+
+    function toggleModelMenu(e) {
+      e.stopPropagation();
+      settingsMenuEl.classList.remove("open");
+      const open = modelMenuEl.classList.toggle("open");
+      modelBtnEl.setAttribute("aria-expanded", String(open));
+    }
+
+    function selectModel(id) {
+      currentModelId = id;
+      localStorage.setItem("model_id", id);
+      renderModelMenu();
+      if (lastRemainingTokens !== null) updateQuota(lastRemainingTokens);
+      modelMenuEl.classList.remove("open");
+      modelBtnEl.setAttribute("aria-expanded", "false");
+    }
+
+    const aboutModalEl = document.getElementById("about-modal");
+    const modelInfoModalEl = document.getElementById("model-info-modal");
+
+    function openAboutModal() {
+      settingsMenuEl.classList.remove("open");
+      aboutModalEl.classList.add("open");
+    }
+
+    function closeAboutModal() {
+      aboutModalEl.classList.remove("open");
+    }
+
+    function openModelInfoModal() {
+      modelMenuEl.classList.remove("open");
+      modelBtnEl.setAttribute("aria-expanded", "false");
+      modelInfoModalEl.classList.add("open");
+    }
+
+    function closeModelInfoModal() {
+      modelInfoModalEl.classList.remove("open");
+    }
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        if (aboutModalEl.classList.contains("open")) closeAboutModal();
+        if (modelInfoModalEl.classList.contains("open")) closeModelInfoModal();
+      }
+    });
+
+    function applyTheme(theme) {
+      document.documentElement.classList.toggle("dark", theme === "dark");
+      document.documentElement.setAttribute("data-theme", theme);
+      localStorage.setItem("theme", theme);
+      themeLabelEl.innerHTML = theme === "dark" ? `${MOON_ICON} ダーク` : `${SUN_ICON} ライト`;
+    }
+
+    function toggleTheme() {
+      const cur = document.documentElement.classList.contains("dark") ? "dark" : "light";
+      applyTheme(cur === "dark" ? "light" : "dark");
+    }
+
+    function toggleSettings(e) {
+      e.stopPropagation();
+      modelMenuEl.classList.remove("open");
+      modelBtnEl.setAttribute("aria-expanded", "false");
+      settingsMenuEl.classList.toggle("open");
+    }
+
+    document.addEventListener("click", (e) => {
+      if (!settingsWrapEl.contains(e.target)) {
+        settingsMenuEl.classList.remove("open");
+      }
+      if (!modelWrapEl.contains(e.target)) {
+        modelMenuEl.classList.remove("open");
+        modelBtnEl.setAttribute("aria-expanded", "false");
+      }
+    });
+
+    applyTheme(localStorage.getItem("theme") || (window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark"));
+    sendBtn.innerHTML = SEND_ICON;
+
+    const mobileMq = window.matchMedia("(max-width: 640px)");
+    function syncPlaceholder() {
+      inputEl.placeholder = mobileMq.matches
+        ? "メッセージを入力"
+        : "メッセージを入力（Enterで送信 / Shift+Enterで改行）";
+    }
+    syncPlaceholder();
+    mobileMq.addEventListener("change", syncPlaceholder);
+
+    function updateQuota(rem) {
+      const r = Number(rem);
+      const m = Number(maxTokensDay);
+      if (Number.isFinite(r) && Number.isFinite(m) && m > 0) {
+        lastRemainingTokens = r;
+        const pct = Math.max(0, Math.min(100, Math.round((r / m) * 100)));
+        const active = instructModels.find(x => x.id === currentModelId);
+        const w = active && active.cost_weight !== undefined ? `（${active.label}: ×${active.cost_weight}）` : "";
+        quotaEl.textContent = `残り ${pct}%`;
+        quotaEl.title = `残り ${r.toLocaleString()} / ${m.toLocaleString()} tok${w}`;
+        quotaDetailEl.textContent = `本日の残り: ${r.toLocaleString()} / ${m.toLocaleString()} tok${w}`;
+      }
+    }
+
+    async function fetchStatus() {
+      try {
+        const res = await fetch("/api/status");
+        const data = await res.json();
+        if (Number.isFinite(Number(data.rate_limit_tokens_per_day))) {
+          maxTokensDay = Number(data.rate_limit_tokens_per_day);
+        }
+        if (data.remaining_tokens_today !== undefined) {
+          updateQuota(data.remaining_tokens_today);
+        }
+        if (Array.isArray(data.instruct_models) && data.instruct_models.length) {
+          instructModels = data.instruct_models;
+          const enabledIds = instructModels.filter(m => !m.disabled).map(m => m.id);
+          if (!enabledIds.includes(currentModelId)) {
+            currentModelId = enabledIds.includes(data.default_model) ? data.default_model : enabledIds[0];
+            if (currentModelId) localStorage.setItem("model_id", currentModelId);
+          }
+          renderModelMenu();
+        }
+        turnstileEnabled = Boolean(data.turnstile_enabled);
+        turnstileSiteKey = data.turnstile_site_key || "";
+        turnstileVerified = Boolean(data.turnstile_verified);
+      } catch (_) {}
+    }
+
+    function loadTurnstileScript() {
+      if (window.turnstile) return Promise.resolve();
+      if (!turnstileScriptPromise) {
+        turnstileScriptPromise = new Promise((resolve, reject) => {
+          const s = document.createElement("script");
+          s.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
+          s.async = true;
+          s.defer = true;
+          s.onload = () => resolve();
+          s.onerror = () => {
+            turnstileScriptPromise = null;
+            reject(new Error("Turnstile スクリプトの読み込みに失敗しました"));
+          };
+          document.head.appendChild(s);
+        });
+      }
+      return turnstileScriptPromise;
+    }
+
+    async function openTurnstileModal(text) {
+      pendingMessage = text;
+      tsErrEl.textContent = "";
+      tsModalEl.classList.add("open");
+      try {
+        await loadTurnstileScript();
+        if (!pendingMessage) return;
+        if (turnstileWidgetId !== null) {
+          window.turnstile.reset(turnstileWidgetId);
+        } else {
+          turnstileWidgetId = window.turnstile.render("#turnstile-widget", {
+            sitekey: turnstileSiteKey,
+            theme: document.documentElement.getAttribute("data-theme") || "dark",
+            callback: (token) => {
+              turnstileToken = token;
+              const msg = pendingMessage;
+              pendingMessage = null;
+              setTimeout(() => {
+                closeTurnstileModal();
+                if (msg) sendMessage(msg, token);
+              }, 250);
+            },
+            "error-callback": () => {
+              tsErrEl.textContent = "確認の読み込みに失敗しました。もう一度お試しください。";
+            },
+            "expired-callback": () => {
+              turnstileToken = null;
+              if (turnstileWidgetId !== null && window.turnstile) {
+                window.turnstile.reset(turnstileWidgetId);
+              }
+            }
+          });
+        }
+      } catch (err) {
+        tsErrEl.textContent = err.message;
+      }
+    }
+
+    function closeTurnstileModal() {
+      pendingMessage = null;
+      tsModalEl.classList.remove("open");
+      inputEl.focus();
+    }
+
+    const STARTERS = [
+      "京都の魅力を教えて",
+      "休日のんびり過ごすおすすめの過ごし方は？",
+      "集中力を上げるコツを教えて",
+      "よく眠るための工夫は？",
+      "美味しいカレーの作り方の手順を教えて",
+      "朝ごはんにおすすめのメニューは？",
+      "雨の日に家でできる楽しみ方は？",
+      "読書を習慣化する方法は？",
+      "パソコンを長く快適に使うコツを教えて",
+      "温泉旅行でおすすめの過ごし方は？",
+      "日本の四季の楽しみ方を教えて",
+      "やる気が出ないときはどうすればいい？",
+      "幸せに生きるってなんだろう？",
+      "「人間とロボットの共存」について短い物語を書いて",
+      "宇宙について面白い豆知識を教えて",
+      "旅行の持ち物を忘れないコツは？",
+      "コーヒーと紅茶の違いを教えて",
+      "180は240の何%？",
+      "1250 × 1.1 を計算して",
+      "365の20%は？",
+      "今日の日付は？",
+      "今何時？"
+    ];
+
+    const starterListEl = document.getElementById("starter-list");
+
+    function pickStarters(count = 4) {
+      const pool = STARTERS.slice();
+      for (let i = pool.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [pool[i], pool[j]] = [pool[j], pool[i]];
+      }
+      return pool.slice(0, count);
+    }
+
+    function renderEmpty() {
+      document.body.classList.add("is-empty");
+      chatEl.innerHTML = `
+        <div class="empty-state">
+          <h3>始めましょう。</h3>
+          <div class="empty-notes">
+            <p>できること<br/>日本語での雑談・簡単な解説・電卓や日時の質問</p>
+          </div>
+        </div>
+      `;
+      starterListEl.innerHTML = pickStarters(4).map(
+        s => `<button class="starter-item" onclick="useStarter('${s.replace(/'/g, "\\'")}')"><span>${s}</span><span class="arr">→</span></button>`
+      ).join("");
+    }
+
+    function useStarter(text) {
+      inputEl.value = text;
+      sendMessage();
+    }
+
+    function clearChat() {
+      if (abortCtrl) abortCtrl.abort();
+      turns = [];
+      renderEmpty();
+    }
+
+    function escapeHtml(str) {
+      return str
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function renderInline(str) {
+      const codes = [];
+      let s = str.replace(/`([^`\n]+)`/g, (_, code) => {
+        codes.push(`<code>${code}</code>`);
+        return `\x00IC${codes.length - 1}\x00`;
+      });
+      s = s.replace(/\*\*([^*\n]+)\*\*/g, "<strong>$1</strong>");
+      s = s.replace(/\*([^*\n]+)\*/g, "<em>$1</em>");
+      return s.replace(/\x00IC(\d+)\x00/g, (_, idx) => codes[Number(idx)]);
+    }
+
+    function renderMarkdown(raw) {
+      const blocks = [];
+      let text = escapeHtml(raw).replace(/\r\n?/g, "\n");
+      text = text.replace(/```[a-zA-Z0-9_-]*\n?([\s\S]*?)(?:```|$)/g, (_, code) => {
+        blocks.push(`<pre><code>${code.replace(/\n$/, "")}</code></pre>`);
+        return `\n\x00CB${blocks.length - 1}\x00\n`;
+      });
+
+      // 750M が1行に並べがちな「: 1. ... 2. ...」や「。 - ...」を段落・リスト化
+      if (/(?:^|[:：。！？\s])1\.\s+[\s\S]*?(?:[:：。！？\s])2\.\s+/.test(text)) {
+        text = text.replace(/([:：。！？])\s*(\d+\.\s+)/g, "$1\n$2");
+        text = text.replace(/\s+(\d+\.\s+(?=[^\d\s]))/g, "\n$1");
+      }
+      text = text.replace(/([:：。！？])\s+([-*•]\s+)/g, "$1\n$2");
+
+      const out = [];
+      const lines = text.split("\n");
+      let para = [];
+      let listType = null;
+      let listItems = [];
+
+      const flushPara = () => {
+        if (!para.length) return;
+        out.push(`<p>${para.map(renderInline).join("<br>")}</p>`);
+        para = [];
+      };
+      const flushList = () => {
+        if (!listType) return;
+        out.push(`<${listType}>${listItems.map(it => `<li>${renderInline(it)}</li>`).join("")}</${listType}>`);
+        listType = null;
+        listItems = [];
+      };
+
+      const pushListItem = (type, itemText, nextLine) => {
+        flushPara();
+        if (listType !== type) {
+          flushList();
+          listType = type;
+        }
+        const nextIsSame = type === "ul" ? /^[-*•]\s+/.test(nextLine) : /^\d+\.\s+/.test(nextLine);
+        if (!nextIsSame) {
+          const tail = itemText.match(/^(.+?[。！？!?」』）])\s+([\s\S]+)$/);
+          if (tail) {
+            listItems.push(tail[1]);
+            flushList();
+            para.push(tail[2]);
+            return;
+          }
+        }
+        listItems.push(itemText);
+      };
+
+      for (let i = 0; i < lines.length; i++) {
+        const line = lines[i].trim();
+        const nextLine = (lines[i + 1] || "").trim();
+        const cbMatch = line.match(/^\x00CB(\d+)\x00$/);
+        if (cbMatch) {
+          flushPara();
+          flushList();
+          out.push(blocks[Number(cbMatch[1])]);
+          continue;
+        }
+        if (!line) {
+          flushPara();
+          flushList();
+          continue;
+        }
+        const hMatch = line.match(/^(#{1,3})\s+(.+)$/);
+        if (hMatch) {
+          flushPara();
+          flushList();
+          const tag = `h${Math.min(4, hMatch[1].length + 1)}`;
+          out.push(`<${tag}>${renderInline(hMatch[2])}</${tag}>`);
+          continue;
+        }
+        const ulMatch = line.match(/^[-*•]\s+(.+)$/);
+        if (ulMatch) {
+          pushListItem("ul", ulMatch[1], nextLine);
+          continue;
+        }
+        const olMatch = line.match(/^\d+\.\s+(.+)$/);
+        if (olMatch) {
+          pushListItem("ol", olMatch[1], nextLine);
+          continue;
+        }
+        flushList();
+        para.push(line);
+      }
+      flushPara();
+      flushList();
+      return out.join("");
+    }
+
+    function appendMessage(role, text) {
+      document.body.classList.remove("is-empty");
+      const empty = chatEl.querySelector(".empty-state");
+      if (empty) empty.remove();
+      const wrap = document.createElement("div");
+      wrap.className = `msg ${role}`;
+      const bubble = document.createElement("div");
+      bubble.className = "bubble";
+      bubble.textContent = text;
+      const meta = document.createElement("div");
+      meta.className = "meta";
+      wrap.appendChild(bubble);
+      wrap.appendChild(meta);
+      chatEl.appendChild(wrap);
+      chatEl.scrollTop = chatEl.scrollHeight;
+      return { wrap, bubble, meta };
+    }
+
+    function truncateFromTurn(turn) {
+      const idx = turns.indexOf(turn);
+      if (idx === -1) return;
+      const anchor = turn.userEl;
+      while (anchor.nextSibling) anchor.nextSibling.remove();
+      anchor.remove();
+      turns.length = idx;
+    }
+
+    function regenerateTurn(turn) {
+      if (abortCtrl) return;
+      const text = turn.user;
+      truncateFromTurn(turn);
+      sendMessage(text);
+    }
+
+    function startEditTurn(turn, userBubble, userMeta) {
+      if (abortCtrl) return;
+      if (turn.userEl.querySelector(".edit-box")) return;
+
+      userBubble.style.display = "none";
+      userMeta.style.display = "none";
+
+      const box = document.createElement("div");
+      box.className = "edit-box";
+      const area = document.createElement("textarea");
+      area.value = turn.user;
+      const actions = document.createElement("div");
+      actions.className = "edit-actions";
+
+      const cancelBtn = document.createElement("button");
+      cancelBtn.className = "btn-ghost";
+      cancelBtn.textContent = "キャンセル";
+      cancelBtn.onclick = () => {
+        box.remove();
+        userBubble.style.display = "";
+        userMeta.style.display = "";
+      };
+
+      const saveBtn = document.createElement("button");
+      saveBtn.className = "btn-primary";
+      saveBtn.textContent = "送信";
+      const submitEdit = () => {
+        const nextText = area.value.trim();
+        if (!nextText) return;
+        truncateFromTurn(turn);
+        sendMessage(nextText);
+      };
+      saveBtn.onclick = submitEdit;
+
+      area.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" && !e.shiftKey && !e.isComposing) {
+          e.preventDefault();
+          submitEdit();
+        } else if (e.key === "Escape") {
+          cancelBtn.click();
+        }
+      });
+
+      actions.appendChild(cancelBtn);
+      actions.appendChild(saveBtn);
+      box.appendChild(area);
+      box.appendChild(actions);
+      turn.userEl.insertBefore(box, userBubble);
+      area.focus();
+      area.setSelectionRange(area.value.length, area.value.length);
+    }
+
+    function appendError(text) {
+      const el = document.createElement("div");
+      el.className = "error-msg";
+      el.textContent = text;
+      chatEl.appendChild(el);
+      chatEl.scrollTop = chatEl.scrollHeight;
+    }
+
+    function handleSendOrStop() {
+      if (abortCtrl) {
+        abortCtrl.abort();
+        return;
+      }
+      sendMessage();
+    }
+
+    async function sendMessage(overrideText = null, tsToken = null) {
+      await statusReady;
+      const text = (overrideText !== null ? overrideText : inputEl.value).trim();
+      if (!text) return;
+
+      if (turnstileEnabled && !turnstileVerified && !tsToken) {
+        inputEl.value = text;
+        openTurnstileModal(text);
+        return;
+      }
+
+      inputEl.value = "";
+      inputEl.style.height = "auto";
+
+      const apiHistory = turns.filter(t => t.assistant).map(t => ({ user: t.user, assistant: t.assistant }));
+
+      const userMsg = appendMessage("user", text);
+      const asstMsg = appendMessage("assistant", "");
+      const bubble = asstMsg.bubble;
+      bubble.innerHTML = '<span class="thinking-status">接続しています...</span>';
+      const meta = asstMsg.meta;
+
+      const metaInfo = document.createElement("span");
+      const regenBtn = document.createElement("button");
+      regenBtn.className = "act-btn";
+      regenBtn.textContent = "再生成";
+      meta.appendChild(metaInfo);
+      meta.appendChild(regenBtn);
+
+      const turn = { user: text, assistant: "", userEl: userMsg.wrap, assistantEl: asstMsg.wrap };
+      turns.push(turn);
+
+      const editBtn = document.createElement("button");
+      editBtn.className = "act-btn";
+      editBtn.textContent = "編集";
+      editBtn.onclick = () => startEditTurn(turn, userMsg.bubble, userMsg.meta);
+      userMsg.meta.appendChild(editBtn);
+      regenBtn.onclick = () => regenerateTurn(turn);
+
+      abortCtrl = new AbortController();
+      sendBtn.innerHTML = STOP_ICON;
+      sendBtn.setAttribute("aria-label", "停止");
+      sendBtn.classList.add("stop");
+
+      let assistantText = "";
+      try {
+        const payloadBody = {
+          mode: "instruct",
+          model: currentModelId || undefined,
+          message: text,
+          history: apiHistory,
+          use_tools: true,
+          max_tokens: 300,
+          detail_mode: "auto"
+        };
+        if (tsToken) payloadBody.turnstile_token = tsToken;
+
+        const res = await fetch("/api/chat", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          signal: abortCtrl.signal,
+          body: JSON.stringify(payloadBody)
+        });
+
+        if (!res.ok) {
+          const err = await res.json().catch(() => ({ detail: `HTTP ${res.status}` }));
+          asstMsg.wrap.remove();
+          if (res.status === 403 && turnstileEnabled) {
+            userMsg.wrap.remove();
+            turns.pop();
+            turnstileVerified = false;
+            turnstileToken = null;
+            inputEl.value = text;
+            openTurnstileModal(text);
+            return;
+          }
+          appendError(err.detail || "エラーが発生しました。");
+          return;
+        }
+
+        turnstileVerified = true;
+        turnstileToken = null;
+
+        const reader = res.body.getReader();
+        const decoder = new TextDecoder();
+        let buf = "";
+
+        while (true) {
+          const { value, done } = await reader.read();
+          if (done) break;
+          buf += decoder.decode(value, { stream: true });
+          const frames = buf.split("\n\n");
+          buf = frames.pop();
+          for (const frame of frames) {
+            let ev = "message", dataStr = "";
+            for (const line of frame.split("\n")) {
+              if (line.startsWith("event:")) ev = line.slice(6).trim();
+              if (line.startsWith("data:")) dataStr += line.slice(5).trim();
+            }
+            if (!dataStr) continue;
+            const payload = JSON.parse(dataStr);
+            if (ev === "status") {
+              if (!assistantText) {
+                bubble.innerHTML = `<span class="thinking-status">${escapeHtml(payload.text || "")}</span>`;
+                chatEl.scrollTop = chatEl.scrollHeight;
+              }
+            } else if (ev === "token") {
+              assistantText += payload.text;
+              bubble.innerHTML = renderMarkdown(assistantText);
+              chatEl.scrollTop = chatEl.scrollHeight;
+            } else if (ev === "done") {
+              if (payload.remaining_tokens_today !== undefined) {
+                updateQuota(payload.remaining_tokens_today);
+              }
+              if (payload.source === "calc") {
+                metaInfo.innerHTML = `<span class="tag">電卓ツール補助</span>${(payload.elapsed * 1000).toFixed(1)}ms`;
+              } else if (payload.source === "clock") {
+                metaInfo.innerHTML = `<span class="tag">日時ツール補助</span>${(payload.elapsed * 1000).toFixed(1)}ms`;
+              } else {
+                const ctxInfo = payload.prompt_tokens ? ` · ctx ${payload.prompt_tokens}/${payload.n_ctx}` : "";
+                metaInfo.innerHTML = `${payload.tokens} tokens · ${payload.elapsed}s · ${payload.tok_s} tok/s${ctxInfo}`;
+              }
+            } else if (ev === "error") {
+              appendError(payload.message);
+            }
+          }
+        }
+
+        if (assistantText.trim()) {
+          turn.assistant = assistantText.trim();
+        }
+      } catch (e) {
+        if (e.name === "AbortError") {
+          if (!assistantText.trim()) {
+            bubble.innerHTML = '<span style="color:var(--muted);font-size:0.86rem;">（中断しました）</span>';
+          }
+          fetchStatus();
+        } else {
+          appendError(`通信エラー: ${e.message}`);
+        }
+      } finally {
+        abortCtrl = null;
+        sendBtn.innerHTML = SEND_ICON;
+        sendBtn.setAttribute("aria-label", "送信");
+        sendBtn.classList.remove("stop");
+      }
+    }
+
+    inputEl.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" && !e.shiftKey && !e.isComposing) {
+        e.preventDefault();
+        if (!abortCtrl) sendMessage();
+      }
+    });
+    inputEl.addEventListener("input", () => {
+      inputEl.style.height = "auto";
+      inputEl.style.height = Math.min(inputEl.scrollHeight, 140) + "px";
+    });
+
+    renderEmpty();
+    const statusReady = fetchStatus();
+  </script>
+</body>
+</html>
